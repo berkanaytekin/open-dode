@@ -1,0 +1,646 @@
+import type { CharConfig, CoverConfig, SfxCue, ShotDef, SubtitleCue } from './types';
+
+export const LOGICAL_W = 1080;
+export const LOGICAL_H = 1920;
+export const FPS = 30;
+// Strictly under 3 minutes (180.00s): 168.80s exact Episode 9 voiceover duration
+export const MAX_VIDEO_DURATION = 179.9;
+export const BASE_DURATION = 168.8;
+// Knife-sharp silence cut the exact millisecond "Yorumlara A ya da B yaz." ends (165.12s)
+export const HARD_AUDIO_CUT_AT = 165.12;
+export const DEFAULT_AUDIO_URL = '/assets/aistudio/Generated_Audio_December_13__2026_-_11_58AM_a8a6cdf3.wav';
+export const DEFAULT_AUDIO_NAME = 'Toros Yaylası — Bölüm 9 (Seslendirme.wav)';
+export const INK = '#121018';
+
+export const PAL = {
+  nightDeep: '#070B18',
+  nightNavy: '#141C36',
+  nightFog: '#28365C',
+  rimWarm: '#FFE2A8',
+  lantern: '#FFD478',
+  ember: '#FF7024',
+  blueFlame: '#3B9EFF',
+  blood: '#D62839',
+  bloodBright: '#FF384B',
+  snow: '#EAF2FA',
+  snowShadow: '#8BA2C4',
+  paperYellow: '#F0D992',
+  lime: '#B8F04A',
+  gold: '#F2C14E',
+  sky: '#7FC8F8',
+  white: '#FFFFFF',
+} as const;
+
+// Direct character continuity across Episodes 1–9
+export const CHARS: Record<CharConfig['id'], CharConfig> = {
+  kerem: {
+    id: 'kerem',
+    name: 'Kerem',
+    skin: '#E6BF98',
+    shade: '#C89E74',
+    coat: '#28364A',
+    coatShade: '#192332',
+    style: 'parka',
+    hair: 'short',
+    hairCol: '#1F1A18',
+    scarf: '#8A2332',
+    s: 1.0,
+  },
+  muhtar: {
+    id: 'muhtar',
+    name: 'Muhtar',
+    skin: '#D6AC83',
+    shade: '#B68A62',
+    coat: '#4A3628',
+    coatShade: '#33241A',
+    style: 'kaban',
+    hair: 'cap',
+    hairCol: '#48464E',
+    mustache: true,
+    s: 1.05,
+  },
+  bekci: {
+    id: 'bekci',
+    name: 'Önceki Bekçi',
+    skin: '#7C879E',
+    shade: '#566178',
+    coat: '#2B313D',
+    coatShade: '#181C24',
+    style: 'palto',
+    hair: 'none',
+    hairCol: '#20242F',
+    s: 1.1,
+  },
+  avci: {
+    id: 'avci',
+    name: 'Yaşlı Avcı',
+    skin: '#CCA27D',
+    shade: '#A77E5B',
+    coat: '#2E3B2B',
+    coatShade: '#1B241A',
+    style: 'kaban',
+    hair: 'fur_cap',
+    hairCol: '#7B7F87',
+    mustache: true,
+    s: 1.04,
+  },
+  ahmet: {
+    id: 'ahmet',
+    name: 'Kayıp Bekçi Ahmet',
+    skin: '#9BB0CC',
+    shade: '#647796',
+    coat: '#424C5C',
+    coatShade: '#28303D',
+    style: 'sweater',
+    hair: 'messy',
+    hairCol: '#141720',
+    s: 0.96,
+    faceShape: 'gaunt',
+    lipColor: '#4A3878',
+  },
+};
+
+export const KEREM_EP5_GREEN_PARKA: CharConfig = {
+  ...CHARS.kerem,
+  coat: '#263B2C',
+  coatShade: '#17261C',
+  scarf: '#8B929E',
+  hair: 'beanie',
+  hairCol: '#171920',
+};
+
+export const AHMET_PALTOSUZ: CharConfig = {
+  ...CHARS.ahmet,
+};
+
+// Continuity: Avcı keeps his exact previous-episode hunter coat, NO fur cap, NO rifle, pale & wounded
+export const AVCI_YARALI_SAPKASIZ: CharConfig = {
+  ...CHARS.avci,
+  skin: '#BEA895',
+  shade: '#947D6A',
+  coat: '#2E3B2B',
+  coatShade: '#1B241A',
+  hair: 'messy',
+  hairCol: '#7B7F87',
+};
+
+export const DEFAULT_COVER: CoverConfig = {
+  episode: 9,
+  seriesTag: 'TOROS YAYLASI · SEN SEÇ',
+  titleLine1: 'AVCININ BÜYÜK',
+  titleLine2: 'SIRRI',
+  hookBadge: 'KAPIYI AÇ KEREM... YOKSA SENİ DE AŞAĞI ÇEKERİZ!',
+};
+
+export const MUHTAR_RADIO_RANGES: Array<[number, number]> = [];
+// Ahmet / Entity Orus voice (-2 semitone pitch + icy stone cavern reverb)
+export const ENTITY_VOICE_RANGES: Array<[number, number]> = [[139.15, 145.65]];
+
+export const DEFAULT_SHOTS: ShotDef[] = [
+  {
+    id: 'b9_s01',
+    start: 0.0,
+    end: 2.44,
+    set: 'mahzen_ic_cep_kanit',
+    speaker: 'anlatici',
+    label: 'Kanca 1a: Fener yaşlı adamın kanlı kışlık montunun yakasını ve yırtık dikişlerini tarıyor.',
+    flashlightOnAt: 0.04,
+  },
+  {
+    id: 'b9_s02',
+    start: 2.44,
+    end: 4.82,
+    set: 'mahzen_ic_cep_kanit',
+    speaker: 'anlatici',
+    label: 'Kanca 1b: Açılan iç cepteki sararmış defter sayfası ve ağır demir anahtar fenerle parlıyor.',
+  },
+  {
+    id: 'b9_s03',
+    start: 4.82,
+    end: 7.68,
+    set: 'mahzen_vinc_odasi',
+    speaker: 'anlatici',
+    label: 'Kanca 2: Kerem sağlam taş zeminde şok içinde baltasını kaldırıp yüz yüze kesiyor.',
+  },
+  {
+    id: 'b9_s04',
+    start: 7.68,
+    end: 8.42,
+    set: 'mahzen_iki_yol_ep8',
+    speaker: 'anlatici',
+    label: 'Keskin Geri Sarma (0.5 sn): 8. bölüm sonundaki sarnıç-rampa ayrımına geri dönüş.',
+    rewindAt: 7.72,
+  },
+  {
+    id: 'b9_s05',
+    start: 8.42,
+    end: 10.95,
+    set: 'mahzen_iki_yol_ep8',
+    speaker: 'anlatici',
+    label: '16. Gece · Siz B Dediniz: Sağdaki dik zincirli rampaya hızlı dönüş.',
+  },
+  {
+    id: 'b9_s06',
+    start: 10.95,
+    end: 14.95,
+    set: 'mahzen_iki_yol_ep8',
+    speaker: 'anlatici',
+    label: 'Kayalar Sarsılırken: Kerem buz gibi sarnıç suyuna girmeden sağ tarafa yöneliyor.',
+  },
+  {
+    id: 'b9_s07',
+    start: 14.95,
+    end: 17.25,
+    set: 'mahzen_rampa_aksiyon',
+    speaker: 'anlatici',
+    label: 'Şüpheli Bakış: Kerem baltasını sıkıp yaralı avcıya soğuk bir yan bakış atıyor.',
+  },
+  {
+    id: 'b9_s08',
+    start: 17.25,
+    end: 21.05,
+    set: 'mahzen_rampa_aksiyon',
+    speaker: 'anlatici',
+    label: 'Yaralı Adama Destek: Zincirle asılı ahşap rampanın başında baltayı sıkarak avcıyı tutuyor.',
+  },
+  {
+    id: 'b9_s09',
+    start: 21.05,
+    end: 24.38,
+    set: 'mahzen_rampa_aksiyon',
+    speaker: 'anlatici',
+    label: 'Çamurlu Çıplak Ayak İzleri: Bot hizasında ıslak ahşap üzerindeki çamurlu çıplak izlerin takibi.',
+  },
+  {
+    id: 'b9_s10',
+    start: 24.38,
+    end: 26.95,
+    set: 'mahzen_rampa_aksiyon',
+    speaker: 'anlatici',
+    label: 'Dik Kaygan Rampa: Zincirlerle tavana asılı ahşap köprüde yukarı tırmanış.',
+  },
+  {
+    id: 'b9_s11',
+    start: 26.95,
+    end: 32.25,
+    set: 'mahzen_rampa_aksiyon',
+    speaker: 'anlatici',
+    label: 'Çarpışan Kalın Zincirler: Tavandan sarkan paslı zincirler karanlıkta duvara gölge düşürüyor.',
+  },
+  {
+    id: 'b9_s12',
+    start: 32.25,
+    end: 34.2,
+    set: 'mahzen_rampa_aksiyon',
+    speaker: 'anlatici',
+    label: 'Rampanın Yarısı: Uçurumun üzerindeki dar tahtaların ortasında gerilim tırmanıyor.',
+  },
+  {
+    id: 'b9_s13',
+    start: 34.2,
+    end: 36.95,
+    set: 'mahzen_rampa_aksiyon',
+    speaker: 'anlatici',
+    label: 'Çürük Tahtalar Kırılıyor! ("Çat!"): Ayak altındaki kalaslar ortadan ikiye kırılıp boşluğa düşüyor!',
+    collapseAt: 35.28,
+  },
+  {
+    id: 'b9_s14',
+    start: 36.95,
+    end: 40.0,
+    set: 'mahzen_rampa_aksiyon',
+    speaker: 'anlatici',
+    label: 'Karanlık Kirişler: Fener yukarı kalktığında zifiri tavan kirişlerinden kapkara bir gölge uzuyor!',
+  },
+  {
+    id: 'b9_s15',
+    start: 40.0,
+    end: 44.5,
+    set: 'mahzen_rampa_aksiyon',
+    speaker: 'anlatici',
+    label: 'Gölge Saldırısı: Siyah, uzayan karanlık gölge zincirlere tutunup üstlerine atlıyor!',
+    lungeAt: 40.0,
+  },
+  {
+    id: 'b9_s16',
+    start: 44.5,
+    end: 49.25,
+    set: 'mahzen_rampa_aksiyon',
+    speaker: 'anlatici',
+    label: 'Refleks Savuruş: Tahtaya sağlam basan Kerem baltayı gergin paslı zincire doğru geriyor.',
+  },
+  {
+    id: 'b9_s17',
+    start: 49.25,
+    end: 50.1,
+    set: 'mahzen_rampa_aksiyon',
+    speaker: 'anlatici',
+    label: 'Çelik Çarpışması ("Çın!"): Balta zincir halkasını kıvılcımlarla parçalıyor!',
+    axeStrikeAt: 49.32,
+  },
+  {
+    id: 'b9_s18',
+    start: 50.1,
+    end: 56.15,
+    set: 'mahzen_rampa_aksiyon',
+    speaker: 'anlatici',
+    label: 'Zincir ve Gölge Birlikte Düşüyor: Kopan ağır zincir sarkaç gibi sallanıp siyah gölgeyle aşağı uçuyor!',
+  },
+  {
+    id: 'b9_s19',
+    start: 56.15,
+    end: 58.62,
+    set: 'mahzen_vinc_odasi',
+    speaker: 'anlatici',
+    label: 'Tahtalar Kopuyor, Sadece Zincirler Kalıyor: Asılı rampa tahtaları aşağı düşerken boş zincirler sallanıyor.',
+    collapseAt: 56.55,
+  },
+  {
+    id: 'b9_s20',
+    start: 58.62,
+    end: 62.6,
+    set: 'mahzen_vinc_odasi',
+    speaker: 'anlatici',
+    label: 'Taş Platforma Çekiş: Sağlam zemine diz çöken Kerem yaralı avcıyı taş eşikten yukarı çekiyor.',
+  },
+  {
+    id: 'b9_s21',
+    start: 62.6,
+    end: 66.05,
+    set: 'mahzen_vinc_odasi',
+    speaker: 'anlatici',
+    label: 'Eski Taş Vinç Odası: Geniş taş zeminli yüksek tavanlı salonun sinematik açılımı.',
+  },
+  {
+    id: 'b9_s22',
+    start: 66.05,
+    end: 68.9,
+    set: 'mahzen_vinc_odasi',
+    speaker: 'anlatici',
+    label: 'Karlı Yüzey Kapağı: Merdiven ve tepedeki sürgülü demir çıkış kapağına yükselen fener ışığı.',
+  },
+  {
+    id: 'b9_s23',
+    start: 68.9,
+    end: 74.75,
+    set: 'mahzen_vinc_odasi',
+    speaker: 'anlatici',
+    label: 'Tel Fileli Dev Taş & Zemin Vinci: Tel file içindeki dev kaya ve taş zemine sabitli vinç kolu.',
+  },
+  {
+    id: 'b9_s24',
+    start: 74.75,
+    end: 80.1,
+    set: 'mahzen_vinc_odasi',
+    speaker: 'anlatici',
+    label: 'Detaylı Mont Açılıyor: Duvara yığılan avcının gerçekçi mont yakası aralanıp iç cebi görünüyor.',
+  },
+  {
+    id: 'b9_s25',
+    start: 80.1,
+    end: 87.9,
+    set: 'mahzen_ic_cep_kanit',
+    speaker: 'anlatici',
+    label: 'İç Cepteki Kanıt: Fener altında iç cebin içindeki sararmış defter sayfası ve ağır demir anahtar.',
+  },
+  {
+    id: 'b9_s26',
+    start: 87.9,
+    end: 93.4,
+    set: 'mahzen_ic_cep_kanit',
+    speaker: 'anlatici',
+    label: '4. Bölüm Kurallarıyla Birebir: Sayfadaki el yazısı kulübedeki Bekçi Kuralları ile birebir aynı!',
+  },
+  {
+    id: 'b9_s27',
+    start: 93.4,
+    end: 96.35,
+    set: 'mahzen_vinc_odasi',
+    speaker: 'anlatici',
+    label: 'Yüzleşme Başlıyor: Sağlam zeminde baltasını kaldıran Kerem avcının önüne dikiliyor.',
+  },
+  {
+    id: 'b9_s28',
+    start: 96.35,
+    end: 98.7,
+    set: 'mahzen_vinc_odasi',
+    speaker: 'kerem',
+    label: 'Bıçak Gibi Sessizlik (Sadece Kalp Atışı): "Kimsin sen? Bu anahtar ne?"',
+    keremTalkRanges: [
+      [96.68, 97.2],
+      [97.84, 98.38],
+    ],
+  },
+  {
+    id: 'b9_s29',
+    start: 98.7,
+    end: 104.35,
+    set: 'mahzen_vinc_odasi',
+    speaker: 'avci',
+    label: 'İtiraf 1: "Kırk yıl önce köy boşaltıldığında bu mahzeni mühürleyen ilk bekçi bendim evlat..."',
+    avciTalkRanges: [
+      [98.9, 100.24],
+      [100.52, 104.06],
+    ],
+  },
+  {
+    id: 'b9_s30',
+    start: 104.35,
+    end: 108.35,
+    set: 'mahzen_vinc_odasi',
+    speaker: 'avci',
+    label: 'İtiraf 2 (Omuz Üstü Plan): "O geceden sağ kurtulan tek kişiydim."',
+    avciTalkRanges: [
+      [104.58, 105.62],
+      [105.92, 107.96],
+    ],
+  },
+  {
+    id: 'b9_s31',
+    start: 108.35,
+    end: 113.25,
+    set: 'mahzen_vinc_odasi',
+    speaker: 'avci',
+    label: 'İtiraf 3: "Kuralları da sizin gibi gençler ölmesin diye deftere ben yazdım."',
+    avciTalkRanges: [[108.7, 113.06]],
+  },
+  {
+    id: 'b9_s32',
+    start: 113.25,
+    end: 119.7,
+    set: 'mahzen_vinc_odasi',
+    speaker: 'avci',
+    label: 'İtiraf 4: "Bu anahtar tepedeki kapağı açar, ikimizi de dışarı çıkarır."',
+    avciTalkRanges: [
+      [113.42, 115.84],
+      [116.58, 119.54],
+    ],
+  },
+  {
+    id: 'b9_s33',
+    start: 119.7,
+    end: 125.9,
+    set: 'mahzen_vinc_odasi',
+    speaker: 'avci',
+    label: 'Uyarı: "Ama vinç kolunu çekip dev taşı düşürmezsek kuyu açık kalır ve hepsi yaylaya çıkar!"',
+    avciTalkRanges: [
+      [119.94, 121.48],
+      [121.92, 123.16],
+      [123.56, 125.1],
+    ],
+  },
+  {
+    id: 'b9_s34',
+    start: 125.9,
+    end: 132.95,
+    set: 'mahzen_kuyu_kenari',
+    speaker: 'anlatici',
+    label: 'Karanlıktan Gelen Zincirler: Çöken rampanın altından sarkan zincirler şiddetle sallanıyor!',
+  },
+  {
+    id: 'b9_s35',
+    start: 132.95,
+    end: 138.8,
+    set: 'mahzen_kuyu_kenari',
+    speaker: 'anlatici',
+    label: 'Tırmanıyorlar!: Koyu gölge silüetleri zincirlere tutunarak yükselirken aşağıdan Ahmet\'in sesi geliyor.',
+  },
+  {
+    id: 'b9_s36',
+    start: 138.8,
+    end: 145.9,
+    set: 'mahzen_kuyu_kenari',
+    speaker: 'ahmet',
+    label: 'Görünmeyen Ahmet Sesi (Pitch -2 + Yankı): "Kapıyı aç Kerem... soğuktan kurtar bizi. Yoksa seni de aşağı çekeriz."',
+    ahmetTalkRanges: [
+      [139.22, 140.3],
+      [141.04, 142.3],
+      [143.14, 145.6],
+    ],
+  },
+  {
+    id: 'b9_s37',
+    start: 145.9,
+    end: 150.15,
+    set: 'mahzen_kuyu_kenari',
+    speaker: 'anlatici',
+    label: 'Saniyeler Kaldı: Zincirlere tırmanan koyu gölgeler taş platformun eşiğine ulaştı!',
+  },
+  {
+    id: 'b9_s38',
+    start: 150.15,
+    end: BASE_DURATION,
+    set: 'mahzen_vinc_final_ep9',
+    speaker: 'anlatici',
+    label: 'SEN SEÇ (A / B): Anahtarla karlı yüzeye kaç mı, yerdeki vinç koluna asılıp dev taşı düşür mü?',
+  },
+];
+
+export const SUBTITLE_CUES: SubtitleCue[] = [
+  { start: 0.0, end: 2.42, text: 'ELİNDEKİ FENER YAŞLI ADAMIN MONTUNUN', accentWord: 'YAŞLI ADAMIN', tone: 'gold' },
+  { start: 2.46, end: 4.75, text: 'İÇ CEBİNİ AYDINLATTIĞINDA,', accentWord: 'İÇ CEBİNİ', tone: 'red' },
+  { start: 4.88, end: 7.68, text: 'KEREM HAYATININ EN BÜYÜK HATASINI YAPTIĞINI ANLADI.', accentWord: 'EN BÜYÜK HATASINI', tone: 'red' },
+
+  { start: 8.38, end: 9.35, text: 'ON ALTINCI GECE.', accentWord: 'ON ALTINCI GECE.', tone: 'red' },
+  { start: 9.58, end: 10.65, text: 'SİZ B DEDİNİZ.', accentWord: 'B DEDİNİZ.', tone: 'gold' },
+
+  { start: 11.0, end: 14.85, text: 'ARKALARINDAKİ KAYALAR SARSILIRKEN KEREM BUZ GİBİ SUYA GİRMİYOR,', accentWord: 'BUZ GİBİ SUYA', tone: 'white' },
+  { start: 15.0, end: 17.15, text: 'AMA YAŞLI AVCIYA DA ARTIK TAM GÜVENMİYOR.', accentWord: 'TAM GÜVENMİYOR.', tone: 'red' },
+  { start: 17.35, end: 21.0, text: 'BALTASINI ELİNDE SIKICA TUTARAK YARALI ADAMA DESTEK OLUYOR', accentWord: 'DESTEK OLUYOR', tone: 'gold' },
+  { start: 21.08, end: 24.3, text: 'VE ÇAMURDAKİ ÇIPLAK AYAK İZLERİNİ TAKİP EDİP', accentWord: 'ÇIPLAK AYAK İZLERİNİ', tone: 'red' },
+  { start: 24.42, end: 26.95, text: 'DİK, KAYGAN AHŞAP RAMPAYA TIRMANMAYA BAŞLIYOR.', accentWord: 'AHŞAP RAMPAYA', tone: 'gold' },
+
+  { start: 27.5, end: 31.85, text: 'TAVANDAN SARKAN PASLI KALIN ZİNCİRLER KARANLIKTA BİRBİRİNE ÇARPIYOR.', accentWord: 'PASLI KALIN ZİNCİRLER', tone: 'gold' },
+
+  { start: 32.35, end: 34.15, text: 'RAMPANIN YARISINA GELDİKLERİNDE', accentWord: 'YARISINA', tone: 'white' },
+  { start: 34.25, end: 36.75, text: 'ÇÜRÜK TAHTALAR BÜYÜK BİR ÇATIRTIYLA KIRILIYOR.', accentWord: 'ÇATIRTIYLA KIRILIYOR.', tone: 'red' },
+
+  { start: 37.1, end: 40.0, text: 'AYNI SANİYEDE YUKARIDAKİ KARANLIK KİRİŞLERDEN', accentWord: 'KARANLIK KİRİŞLERDEN', tone: 'white' },
+  { start: 40.02, end: 44.35, text: 'SOLGUN, İNCE BİR GÖLGE ZİNCİRLERE TUTUNARAK ÜZERLERİNE ATLIYOR.', accentWord: 'ÜZERLERİNE ATLIYOR.', tone: 'red' },
+
+  { start: 44.62, end: 48.95, text: 'KEREM REFLEKSLE BALTASINI SAVURUP PASLI ZİNCİR HALKASINA VAR GÜCÜYLE VURUYOR.', accentWord: 'VAR GÜCÜYLE VURUYOR.', tone: 'gold' },
+  { start: 49.24, end: 49.95, text: 'ÇIN!', accentWord: 'ÇIN!', tone: 'red' },
+
+  { start: 50.15, end: 53.1, text: 'KOPAN AĞIR DEMİR ZİNCİR KAMÇI GİBİ SAVRULUP', accentWord: 'KAMÇI GİBİ SAVRULUP', tone: 'gold' },
+  { start: 53.15, end: 55.9, text: 'YARATIĞI AŞAĞIDAKİ KARANLIK BOŞLUĞA ÇARPIYOR.', accentWord: 'KARANLIK BOŞLUĞA', tone: 'red' },
+
+  { start: 56.35, end: 58.6, text: 'RAMPA ARKALARINDAN TAMAMEN ÇÖKERKEN', accentWord: 'TAMAMEN ÇÖKERKEN', tone: 'red' },
+  { start: 58.62, end: 62.35, text: 'KEREM SON ANDA YARALI AVCIYI YUKARIDAKİ TAŞ PLATFORMA ÇEKİYOR.', accentWord: 'TAŞ PLATFORMA', tone: 'gold' },
+
+  { start: 62.88, end: 65.8, text: 'BURASI YÜKSEK TAVANLI, ESKİ BİR VİNÇ ODASI.', accentWord: 'VİNÇ ODASI.', tone: 'gold' },
+  { start: 66.22, end: 68.85, text: 'TEPEDE KARLI YAYLA YÜZEYİNE AÇILAN DEMİR BİR KAPAK,', accentWord: 'DEMİR BİR KAPAK,', tone: 'gold' },
+  { start: 69.0, end: 74.55, text: 'ORTADA İSE DEVASA BİR TAŞ AĞIRLIĞI ZİNCİRLE HAVADA TUTAN PASLI BİR VİNÇ MEKANİZMASI VAR.', accentWord: 'DEVASA BİR TAŞ AĞIRLIĞI', tone: 'red' },
+
+  { start: 74.9, end: 79.85, text: 'SOLUK SOLUĞA DUVARA YIĞILAN AVCI ELİNİ HIZLA GÖĞSÜNE BASTIRIYOR AMA YIRTIK MONTU AÇILIYOR.', accentWord: 'YIRTIK MONTU', tone: 'red' },
+  { start: 80.3, end: 87.6, text: 'KEREM FENERİ TUTTUĞUNDA İÇ CEBİNDEN SARKMIŞ SARARMIŞ BİR DEFTER SAYFASI VE AĞIR BİR DEMİR ANAHTAR GÖRÜYOR.', accentWord: 'DEMİR ANAHTAR', tone: 'gold' },
+  { start: 88.15, end: 93.1, text: 'SAYFADAKİ EL YAZISI, KULÜBEDEKİ KURALLARI YAZAN YAZIYLA BİREBİR AYNI.', accentWord: 'BİREBİR AYNI.', tone: 'red' },
+
+  { start: 93.7, end: 96.1, text: 'KEREM BALTASINI KALDIRIP AVCININ ÖNÜNE DİKİLİYOR:', accentWord: 'BALTASINI KALDIRIP', tone: 'gold' },
+  { start: 96.6, end: 97.35, text: '“KİMSİN SEN?”', accentWord: '“KİMSİN SEN?”', tone: 'red' },
+  { start: 97.76, end: 98.55, text: '“BU ANAHTAR NE?”', accentWord: '“BU ANAHTAR NE?”', tone: 'red' },
+
+  { start: 98.85, end: 104.25, text: '“KIRK YIL ÖNCE KÖY BOŞALTILDIĞINDA BU MAHZENİ MÜHÜRLEYEN İLK BEKÇİ BENDİM EVLAT...”', accentWord: 'İLK BEKÇİ BENDİM', tone: 'gold' },
+  { start: 104.5, end: 108.1, text: '“O GECEDEN SAĞ KURTULAN TEK KİŞİYDİM.”', accentWord: 'TEK KİŞİYDİM.”', tone: 'gold' },
+  { start: 108.6, end: 113.2, text: '“KURALLARI DA SİZİN GİBİ GENÇLER ÖLMESİN DİYE DEFTERE BEN YAZDIM.”', accentWord: 'BEN YAZDIM.”', tone: 'white' },
+  { start: 113.35, end: 119.62, text: '“BU ANAHTAR TEPEDEKİ KAPAĞI AÇAR, İKİMİZİ DE DIŞARI ÇIKARIR.”', accentWord: 'DIŞARI ÇIKARIR.”', tone: 'gold' },
+  { start: 119.85, end: 125.25, text: '“AMA VİNÇ KOLUNU ÇEKİP TAŞ AĞIRLIĞI DÜŞÜRMEZSEK, BU KUYU AÇIK KALIR VE HEPSİ YAYLAYA ÇIKAR!”', accentWord: 'HEPSİ YAYLAYA ÇIKAR!”', tone: 'red' },
+
+  { start: 126.45, end: 132.85, text: 'TAM O SANİYE ÇÖKEN RAMPANIN ALTINDAKİ ZİFİRİ KARANLIKTAN SARKAN ZİNCİRLER ŞİDDETLE SALLANMAYA BAŞLIYOR.', accentWord: 'ŞİDDETLE SALLANMAYA', tone: 'red' },
+  { start: 133.18, end: 134.25, text: 'TIRMANIYORLAR!', accentWord: 'TIRMANIYORLAR!', tone: 'red' },
+  { start: 134.8, end: 138.45, text: 'VE KUYUNUN DERİNLİĞİNDEN AHMET’İN BUZ GİBİ SESİ YANKILANIYOR:', accentWord: 'AHMET’İN BUZ GİBİ SESİ', tone: 'red' },
+
+  { start: 139.12, end: 140.45, text: '“KAPIYI AÇ KEREM...”', accentWord: '“KAPIYI AÇ KEREM...”', tone: 'red' },
+  { start: 140.95, end: 142.45, text: '“SOĞUKTAN KURTAR BİZİ.”', accentWord: 'SOĞUKTAN KURTAR', tone: 'red' },
+  { start: 143.05, end: 145.7, text: '“YOKSA SENİ DE AŞAĞI ÇEKERİZ.”', accentWord: 'AŞAĞI ÇEKERİZ.”', tone: 'red' },
+
+  { start: 146.1, end: 149.9, text: 'ZİNCİR SESLERİ PLATFORMUN KENARINA KADAR ULAŞTI, SADECE BİRKAÇ SANİYE KALDI.', accentWord: 'BİRKAÇ SANİYE KALDI.', tone: 'red' },
+  { start: 150.25, end: 151.0, text: 'SIRA SENDE.', accentWord: 'SIRA SENDE.', tone: 'gold' },
+  { start: 151.18, end: 151.95, text: 'KEREM NE YAPSIN?', accentWord: 'NE YAPSIN?', tone: 'gold' },
+
+  { start: 152.35, end: 157.82, text: 'A: ANAHTARI AVCIDAN AL, TEPEDEKİ DEMİR KAPAĞI AÇIP YARALI ADAMLA KARLI YÜZEYE KAÇ; AMA KUYUYU AÇIK BIRAK.', accentWord: 'KARLI YÜZEYE KAÇ;', tone: 'gold' },
+  { start: 158.02, end: 163.48, text: 'B: KAÇMA; PASLI VİNÇ KOLUNA ASILIP DEV TAŞ AĞIRLIĞI DÜŞÜREREK KUYUYU SONSUZA DEK MÜHÜRLE, AMA İKİNİZİN HAYATINI RİSKE AT.', accentWord: 'KUYUYU SONSUZA DEK MÜHÜRLE,', tone: 'red' },
+  { start: 163.6, end: 165.12, text: 'YORUMLARA A YA DA B YAZ.', accentWord: 'A YA DA B', tone: 'gold' },
+  { start: 165.58, end: 168.8, text: 'ONUNCU BÖLÜMÜ SENİN SEÇİMİN BELİRLEYECEK.', accentWord: 'SENİN SEÇİMİN', tone: 'red' },
+];
+
+export const SFX_CUES: SfxCue[] = [
+  // 0.00–8.42 Opening Hook: Sub-bass hit + flashlight click -> shock cut -> sharp 0.5s tape rewind + rock creak
+  { t: 0.02, type: 'sub_hit', gain: 0.92 },
+  { t: 0.08, type: 'flashlight_click', gain: 0.86 },
+  { t: 0.15, type: 'sub_drone', gain: 0.62 },
+  { t: 2.55, type: 'cloth_paper', gain: 0.72 },
+  { t: 3.15, type: 'key_clink', gain: 0.74 },
+  { t: 4.84, type: 'sting', gain: 0.84 },
+  { t: 5.1, type: 'heartbeat', gain: 0.72 },
+  { t: 7.72, type: 'rewind_horror', gain: 0.96 },
+  { t: 7.95, type: 'rubble_shift', gain: 0.68 },
+
+  // 8.42–26.88 Night 16, B decision, muddy steps, creaking wet planks, wheezing breath, axe grip
+  { t: 8.48, type: 'shadow_boom', gain: 0.76 },
+  { t: 11.15, type: 'rubble_shift', gain: 0.72 },
+  { t: 13.6, type: 'water_drip', gain: 0.62 },
+  { t: 17.35, type: 'axe_grab', gain: 0.78 },
+  { t: 18.8, type: 'avci_gasp', gain: 0.7 },
+  { t: 21.2, type: 'stone_step', gain: 0.78 },
+  { t: 22.8, type: 'stone_step', gain: 0.76 },
+  { t: 24.6, type: 'wood_creak', gain: 0.78 },
+  { t: 25.8, type: 'heavy_steps', gain: 0.78 },
+  { t: 26.2, type: 'heavy_breath', gain: 0.64 },
+
+  // 26.88–36.95 Heavy ceiling chains clanking + planks snap mid-ramp!
+  { t: 27.65, type: 'chain_clink', gain: 0.86 },
+  { t: 29.4, type: 'chain_clink', gain: 0.82 },
+  { t: 31.1, type: 'chain_clink', gain: 0.76 },
+  { t: 32.8, type: 'wood_creak', gain: 0.82 },
+  { t: 34.4, type: 'tension_riser', gain: 0.78 },
+  { t: 35.28, type: 'wood_snap', gain: 1.0 },
+
+  // 36.95–56.10 Airborne shadow leaps onto chains -> axe strike "Çın!" -> severed chain whips creature into abyss!
+  { t: 37.35, type: 'chain_rattle', gain: 0.84 },
+  { t: 39.8, type: 'whoosh', gain: 0.92 },
+  { t: 42.2, type: 'string_screech', gain: 0.72 },
+  { t: 44.75, type: 'whoosh', gain: 0.86 },
+  { t: 47.6, type: 'tension_riser', gain: 0.82 },
+  { t: 49.32, type: 'metal_clang', gain: 1.0 },
+  { t: 50.35, type: 'chain_whip', gain: 0.98 },
+  { t: 52.3, type: 'whoosh', gain: 0.88 },
+  { t: 53.35, type: 'abyss_fall', gain: 0.94 },
+
+  // 56.10–74.75 Entire ramp collapses, hauling Avcı onto stone ledge, high-ceiling winch room & wind
+  { t: 56.55, type: 'rock_collapse', gain: 0.96 },
+  { t: 57.1, type: 'wood_snap', gain: 0.86 },
+  { t: 59.4, type: 'stone_step', gain: 0.82 },
+  { t: 60.5, type: 'heavy_breath', gain: 0.82 },
+  { t: 63.2, type: 'crack_wind', gain: 0.68 },
+  { t: 66.4, type: 'wind', gain: 0.56 },
+  { t: 69.5, type: 'chain_clink', gain: 0.76 },
+  { t: 72.2, type: 'wood_creak', gain: 0.64 },
+
+  // 74.75–98.70 Avcı slumps, coat parts, paper & key clink, accelerating heartbeat -> "Kimsin sen?" DEAD BGM CUT!
+  { t: 75.2, type: 'avci_gasp', gain: 0.8 },
+  { t: 78.6, type: 'cloth_paper', gain: 0.82 },
+  { t: 81.2, type: 'heartbeat', gain: 0.76 },
+  { t: 84.0, type: 'key_clink', gain: 0.88 },
+  { t: 88.3, type: 'cloth_paper', gain: 0.78 },
+  { t: 89.6, type: 'heartbeat', gain: 0.82 },
+  { t: 91.5, type: 'horror_chime', gain: 0.68 },
+  { t: 93.8, type: 'axe_grab', gain: 0.9 },
+  { t: 95.95, type: 'heartbeat', gain: 0.92 },
+  { t: 96.7, type: 'heartbeat', gain: 0.94 },
+  { t: 97.55, type: 'heartbeat', gain: 0.96 },
+  { t: 98.35, type: 'heartbeat', gain: 0.9 },
+
+  // 98.70–125.90 Avcı confession + cough/wheeze + "hepsi yaylaya çıkar!" bass swell
+  { t: 100.8, type: 'heavy_breath', gain: 0.64 },
+  { t: 104.2, type: 'avci_gasp', gain: 0.82 },
+  { t: 109.2, type: 'cloth_paper', gain: 0.6 },
+  { t: 113.5, type: 'key_clink', gain: 0.8 },
+  { t: 118.2, type: 'avci_gasp', gain: 0.72 },
+  { t: 120.2, type: 'sub_drone', gain: 0.78 },
+  { t: 123.5, type: 'shadow_boom', gain: 0.86 },
+
+  // 125.90–145.90 Violent chains in shaft + climbing scratches + Ahmet Orus icy cavern voice
+  { t: 126.6, type: 'chain_rattle', gain: 0.94 },
+  { t: 128.4, type: 'claw_scrape', gain: 0.88 },
+  { t: 130.6, type: 'chain_rattle', gain: 0.96 },
+  { t: 132.4, type: 'claw_scrape', gain: 0.94 },
+  { t: 133.25, type: 'sting', gain: 0.86 },
+  { t: 134.9, type: 'chain_rattle', gain: 0.9 },
+  { t: 139.0, type: 'crack_wind', gain: 0.74 },
+  { t: 139.25, type: 'ice_crackle', gain: 0.82 },
+  { t: 141.1, type: 'sub_drone', gain: 0.72 },
+  { t: 143.1, type: 'ice_crackle', gain: 0.84 },
+
+  // 145.90–165.12 Rim climb climax -> "Sıra sende" bass drop -> HARD SILENCE CUT at 165.12s!
+  { t: 146.2, type: 'chain_rattle', gain: 1.0 },
+  { t: 146.9, type: 'claw_scrape', gain: 0.96 },
+  { t: 147.6, type: 'heartbeat', gain: 0.96 },
+  { t: 148.4, type: 'heartbeat', gain: 0.98 },
+  { t: 149.2, type: 'heartbeat', gain: 1.0 },
+  { t: 150.32, type: 'pulse_throb', gain: 0.84 },
+  { t: 152.45, type: 'shadow_boom', gain: 0.72 },
+  { t: 155.4, type: 'pulse_throb', gain: 0.76 },
+  { t: 158.15, type: 'pulse_throb', gain: 0.78 },
+  { t: 161.2, type: 'pulse_throb', gain: 0.82 },
+  { t: 163.6, type: 'heartbeat', gain: 0.78 },
+];

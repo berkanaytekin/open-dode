@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+    <title>Sen Yapardın · 9:16 WebGL Sahne Kabuğu</title>
+    <style>
+      html, body { margin: 0; padding: 0; background: #0e0d0c; overflow: hidden; }
+      canvas { display: block; width: 1080px; height: 1920px; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage" width="1080" height="1920"></canvas>
+    <script type="module">
+      import { createLook } from './look.js';
+      window.__SEN_YAPARDIN_SHELL__ = { createLook };
+    </script>
+  </body>
+</html>
